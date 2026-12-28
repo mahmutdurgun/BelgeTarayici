@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -24,6 +25,9 @@ namespace BelgeTarayici
         public string DosyaAdi = "";
         public bool Dondur = false;
 
+        // DosyaAdi kaydedilmez: her açılışta tarih damgalı yeni ad üretilir.
+        static bool Kaydedilir(FieldInfo f) { return f != null && f.Name != "DosyaAdi"; }
+
         public static string Yol
         {
             get
@@ -38,10 +42,12 @@ namespace BelgeTarayici
             try
             {
                 var s = new StringBuilder();
-                foreach (var p in typeof(Ayarlar).GetProperties())
+                foreach (var f in typeof(Ayarlar).GetFields(BindingFlags.Public | BindingFlags.Instance))
                 {
-                    object v = p.GetValue(this, null);
-                    s.Append(p.Name).Append('=').Append(v == null ? "" : Convert.ToString(v, CultureInfo.InvariantCulture)).Append('\n');
+                    if (!Kaydedilir(f)) continue;
+                    object v = f.GetValue(this);
+                    if (v is Enum) v = Convert.ToInt32(v, CultureInfo.InvariantCulture);
+                    s.Append(f.Name).Append('=').Append(v == null ? "" : Convert.ToString(v, CultureInfo.InvariantCulture)).Append('\n');
                 }
                 File.WriteAllText(Yol, s.ToString(), System.Text.Encoding.UTF8);
             }
@@ -59,15 +65,15 @@ namespace BelgeTarayici
                     if (i <= 0) continue;
                     string ad = satir.Substring(0, i).Trim();
                     string deger = satir.Substring(i + 1);
-                    var p = typeof(Ayarlar).GetProperty(ad);
-                    if (p == null || !p.CanWrite) continue;
+                    var f = typeof(Ayarlar).GetField(ad, BindingFlags.Public | BindingFlags.Instance);
+                    if (!Kaydedilir(f)) continue;
                     try
                     {
-                        if (p.PropertyType == typeof(string)) p.SetValue(this, deger, null);
-                        else if (p.PropertyType == typeof(int)) p.SetValue(this, int.Parse(deger, CultureInfo.InvariantCulture), null);
-                        else if (p.PropertyType == typeof(bool)) p.SetValue(this, bool.Parse(deger), null);
-                        else if (p.PropertyType == typeof(TaraModu)) p.SetValue(this, (TaraModu)int.Parse(deger, CultureInfo.InvariantCulture), null);
-                        else if (p.PropertyType == typeof(RenkModu)) p.SetValue(this, (RenkModu)int.Parse(deger, CultureInfo.InvariantCulture), null);
+                        if (f.FieldType == typeof(string)) f.SetValue(this, deger);
+                        else if (f.FieldType == typeof(int)) f.SetValue(this, int.Parse(deger, CultureInfo.InvariantCulture));
+                        else if (f.FieldType == typeof(bool)) f.SetValue(this, bool.Parse(deger));
+                        else if (f.FieldType == typeof(TaraModu)) f.SetValue(this, (TaraModu)int.Parse(deger, CultureInfo.InvariantCulture));
+                        else if (f.FieldType == typeof(RenkModu)) f.SetValue(this, (RenkModu)int.Parse(deger, CultureInfo.InvariantCulture));
                     }
                     catch { }
                 }
@@ -217,7 +223,7 @@ void Kur()
             sol.Controls.Add(Satir(30, _kalite, _kaliteEtiket));
 
             _dondur = new CheckBox { Text = "Tüm sayfaları 180° döndür", Width = 270, Height = 22 };
-            _dondur.CheckedChanged += delegate { OnizlemeleriYenile(); };
+            _dondur.CheckedChanged += delegate { TumunuDondur(); };
             sol.Controls.Add(Satir(26, _dondur));
 
             // ---- PDF Çıktısı ----
@@ -545,7 +551,7 @@ void Kur()
             };
             try
             {
-                var img = Donusum.Onizleme(e.DosyaYolu, OnizlemeEn);
+                var img = OnizlemeUret(sb);
                 OnizlemeyiDoldur(sb);
                 ListeyeEkle(sb, img);
             }
@@ -607,6 +613,19 @@ void Kur()
             _don0.Enabled = !calisiyor;
         }
 
+        static Image OnizlemeUret(SayfaBilgi sb)
+        {
+            Image img = Donusum.Onizleme(sb.DosyaYolu, OnizlemeEn);
+            if (sb.Donme == 180) img.RotateFlip(RotateFlipType.Rotate180FlipNone);
+            return img;
+        }
+
+        void TumunuDondur()
+        {
+            foreach (var oge in _sayfalar) oge.Bilgi.Donme = _dondur.Checked ? 180 : 0;
+            OnizlemeleriYenile();
+        }
+
         void OnizlemeleriYenile()
         {
             int gw, gy; double wpt, hpt;
@@ -620,10 +639,9 @@ void Kur()
                 oge.No = i + 1;
                 oge.Bilgi.SayfaGenislikPt = wpt;
                 oge.Bilgi.SayfaYukseklikPt = hpt;
-                oge.Bilgi.Donme = _dondur.Checked ? 180 : 0;
                 try
                 {
-                    var img = Donusum.Onizleme(oge.Bilgi.DosyaYolu, OnizlemeEn);
+                    var img = OnizlemeUret(oge.Bilgi);
                     _resimler.Images.Add(img);
                     var li = new ListViewItem(oge.Bilgi.DosyaYolu, _resimler.Images.Count - 1);
                     li.Tag = oge;

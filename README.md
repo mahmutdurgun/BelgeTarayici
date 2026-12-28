@@ -8,7 +8,7 @@ Otomatik belge besleyicili (ADF) tarayıcılardan çok sayfalı PDF oluşturan k
 - Renkli, gri tonlu ve siyah-beyaz tarama
 - 150–600 dpi çözünürlük; A4, A5, Letter ve Legal sayfa boyutları
 - Taranan sayfaları önizleme, silme ve sıralama
-- Tüm sayfaları 180° döndürme
+- Sayfaları tek tek veya toplu olarak 180° döndürme
 - Birden çok PDF dosyasını tek dosyada birleştirme
 
 ## Gereksinimler
