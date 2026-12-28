@@ -13,7 +13,7 @@ Otomatik belge besleyicili (ADF) tarayıcılardan çok sayfalı PDF oluşturan k
 
 ## İndirme
 
-[BelgeTarayici.exe dosyasını indirin](https://github.com/mahmutdurgun/BelgeTarayici/releases/latest/download/BelgeTarayici.exe) ve çalıştırın. Kurulum gerekmez.
+[BelgeTarayici.exe dosyasını indirin](https://github.com/mahmutdurgun/BelgeTarayici/raw/main/BelgeTarayici.exe) ve çalıştırın. Kurulum gerekmez.
 
 Dosya dijital olarak imzalı olmadığı için Windows ilk açılışta uyarı gösterebilir. İsterseniz programı aşağıdaki adımlarla kaynak koddan kendiniz derleyebilirsiniz.
 
