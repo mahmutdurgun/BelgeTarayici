@@ -11,6 +11,12 @@ Otomatik belge besleyicili (ADF) tarayıcılardan çok sayfalı PDF oluşturan k
 - Sayfaları tek tek veya toplu olarak 180° döndürme
 - Birden çok PDF dosyasını tek dosyada birleştirme
 
+## İndirme
+
+[BelgeTarayici.exe dosyasını indirin](https://github.com/mahmutdurgun/BelgeTarayici/raw/main/BelgeTarayici.exe) ve çalıştırın. Kurulum gerekmez.
+
+Dosya dijital olarak imzalı olmadığı için Windows ilk açılışta uyarı gösterebilir. İsterseniz programı aşağıdaki adımlarla kaynak koddan kendiniz derleyebilirsiniz.
+
 ## Gereksinimler
 
 - 64 bit Windows
